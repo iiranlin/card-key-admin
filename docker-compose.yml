@@ -1,0 +1,11 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: card-key-admin
+    restart: unless-stopped
+    ports:
+      - "18026:3000"
+    env_file:
+      - .env

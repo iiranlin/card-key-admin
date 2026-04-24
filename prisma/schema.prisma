@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+}
+
+enum LicenseKeyStatus {
+  INACTIVE
+  ACTIVE
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  username     String    @unique
+  passwordHash String
+  displayName  String
+  role         AdminRole @default(SUPER_ADMIN)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@map("ck_admin_users")
+}
+
+model LicenseKey {
+  id              String           @id @default(cuid())
+  key             String           @unique
+  durationSeconds Int?
+  isTimeLimited   Boolean          @default(false)
+  deviceId        String?
+  status          LicenseKeyStatus @default(INACTIVE)
+  createdAt       DateTime         @default(now())
+  activatedAt     DateTime?
+  expiresAt       DateTime?
+  updatedAt       DateTime         @updatedAt
+  deletedAt       DateTime?
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([deviceId])
+  @@index([deletedAt])
+  @@map("ck_license_keys")
+}
